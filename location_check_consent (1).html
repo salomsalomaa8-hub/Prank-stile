@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07130f">
+<title>Проверка места — PRO</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#123b2c,#07130f 65%);color:#eafff2;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(100%,520px);border:1px solid #2c8058;border-radius:22px;background:#091a13eF;padding:25px;box-shadow:0 0 35px #00ff7a18}
+.top{color:#6dffa8;letter-spacing:3px;font-size:12px;text-align:center}
+h1{text-align:center;font-size:27px;margin:12px 0}
+p{line-height:1.5;color:#c1d9cb;text-align:center}
+.radar{width:150px;height:150px;border:1px solid #35d879;border-radius:50%;margin:24px auto;display:grid;place-items:center;position:relative;background:repeating-radial-gradient(circle,transparent 0 22px,#1b7545 23px 24px)}
+.radar:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 72%,#31ed7a55 88%,transparent 100%);animation:spin 3s linear infinite}
+.pin{font-size:48px;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+button{width:100%;border:0;border-radius:12px;padding:15px;margin-top:10px;background:#49ed91;color:#062013;font-size:16px;font-weight:800}
+button.secondary{background:#173b2a;color:#dfffea;border:1px solid #357b53}
+#result{margin-top:18px;padding:14px;border-radius:12px;background:#06100b;border:1px solid #24543b;display:none;overflow-wrap:anywhere}
+.small{font-size:12px;color:#91ad9b}
+a{color:#7dffb2}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">SECURE LOCATION CHECK</div>
+  <h1>Проверка места проживания</h1>
+  <p>Нажми кнопку, чтобы запросить геолокацию этого устройства. Браузер отдельно спросит разрешение. Координаты не отправляются автоматически.</p>
+  <div class="radar"><div class="pin">📍</div></div>
+  <button id="locate">Разрешить и определить место</button>
+  <div id="result" aria-live="polite"></div>
+  <button id="share" class="secondary" style="display:none">Поделиться результатом</button>
+  <p class="small">Для работы геолокации страница должна быть открыта по защищённому адресу HTTPS. Точность зависит от устройства и настроек.</p>
+</main>
+<script>
+const result=document.getElementById('result');
+const share=document.getElementById('share');
+let message='';
+document.getElementById('locate').addEventListener('click',()=>{
+  if(!('geolocation' in navigator)){
+    result.style.display='block'; result.textContent='Этот браузер не поддерживает геолокацию.'; return;
+  }
+  result.style.display='block'; result.textContent='Запрашиваем разрешение…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude.toFixed(6);
+    const lon=pos.coords.longitude.toFixed(6);
+    const accuracy=Math.round(pos.coords.accuracy);
+    message=`Мои координаты: ${lat}, ${lon}\nТочность около ${accuracy} м\nКарта: https://maps.google.com/?q=${lat},${lon}`;
+    result.innerHTML=`<strong>Местоположение получено</strong><br>Широта: ${lat}<br>Долгота: ${lon}<br>Примерная точность: ${accuracy} м<br><a target="_blank" rel="noopener" href="https://maps.google.com/?q=${lat},${lon}">Открыть на карте</a>`;
+    share.style.display='block';
+  },err=>{
+    const reasons={1:'Разрешение не предоставлено.',2:'Местоположение сейчас недоступно.',3:'Время ожидания истекло.'};
+    result.textContent=reasons[err.code]||'Не удалось получить местоположение.';
+    share.style.display='none';
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+share.addEventListener('click',async()=>{
+  if(navigator.share){try{await navigator.share({title:'Моё местоположение',text:message});}catch(e){}}
+  else if(navigator.clipboard){try{await navigator.clipboard.writeText(message);share.textContent='Скопировано!';}catch(e){result.textContent=message;}}
+  else {result.textContent=message;}
+});
+</script>
+</body>
+</html>
