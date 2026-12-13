@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Доброе утро ☀️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;font-family:Arial,sans-serif;
+ background:linear-gradient(160deg,#241b50,#e88b9b,#ffd58b);
+ overflow:hidden;color:#fff;text-align:center;
+}
+.card{
+ width:90%;max-width:390px;padding:35px 22px;border-radius:28px;
+ background:rgba(255,255,255,.18);
+ border:1px solid rgba(255,255,255,.4);
+ box-shadow:0 15px 50px #24143b66;
+ backdrop-filter:blur(12px);
+}
+.sun{font-size:65px;animation:float 3s infinite ease-in-out}
+h1{font-size:34px;letter-spacing:2px}
+button{
+ border:0;border-radius:30px;padding:15px 28px;
+ background:#fff1c9;color:#9c5263;font-size:17px;
+ font-weight:bold;cursor:pointer;
+}
+#inside{display:none;position:relative}
+.signature{position:absolute;right:0;top:-12px;font-size:13px}
+@keyframes float{50%{transform:translateY(-12px)}}
+.heart{position:fixed;animation:rise 5s linear infinite;opacity:.7}
+@keyframes rise{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="card">
+ <div id="cover">
+  <div class="sun">☀️</div>
+  <h1>Для тебя</h1>
+  <button onclick="openCard()">ОТКРЫТЬ 💛</button>
+ </div>
+ <div id="inside">
+  <span class="signature">казявка</span>
+  <div class="sun">🌅</div>
+  <h1>ДОБРОЕ УТРО!</h1>
+ </div>
+</div>
+<script>
+function openCard(){
+ document.getElementById('cover').style.display='none';
+ document.getElementById('inside').style.display='block';
+ try{
+  let c=new(window.AudioContext||window.webkitAudioContext)();
+  [523,659,784,1046].forEach((f,i)=>{
+   let o=c.createOscillator(),g=c.createGain();
+   o.frequency.value=f;o.connect(g);g.connect(c.destination);
+   g.gain.setValueAtTime(.12,c.currentTime+i*.16);
+   g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.16+.35);
+   o.start(c.currentTime+i*.16);o.stop(c.currentTime+i*.16+.36);
+  });
+ }catch(e){}
+}
+for(let i=0;i<12;i++){
+ let h=document.createElement('div');
+ h.className='heart';h.textContent='💛';
+ h.style.left=Math.random()*100+'%';
+ h.style.bottom='-30px';
+ h.style.animationDelay=Math.random()*5+'s';
+ document.body.appendChild(h);
+}
+</script>
+</body>
+</html>
